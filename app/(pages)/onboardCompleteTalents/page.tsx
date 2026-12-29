@@ -96,7 +96,15 @@ interface Talent {
   city?: string;
   talentOpStatus: string;
   preference?: Preference;
-  technicalSkills?: string[];
+technicalSkills?: (
+  | string
+  | {
+      skill?: string;
+      experience?: string;
+      exp?: string;
+      _id?: string;
+    }
+)[];
   latestDesignation?: string;
   overAllExperience?: number;
   experience?: Experience[];
@@ -1019,52 +1027,83 @@ if (response?.success && Array.isArray(talentList)) {
             </div>
           </TableCell>
         )}
-        {columns.find((col) => col.id === "technicalSkills")?.visible && (
-          <TableCell className="px-3 py-2">
-            <div className="text-sm">
-              {talent?.technicalSkills && talent.technicalSkills.length > 0 ? (
+{columns.find((col) => col.id === "technicalSkills")?.visible && (
+  <TableCell className="px-3 py-2">
+    <div className="text-sm">
+      {talent?.technicalSkills &&
+      talent.technicalSkills.length > 0 ? (
+        <div className="flex flex-wrap gap-1 max-w-[250px]">
+          {talent.technicalSkills.slice(0, 2).map((skill, idx) => {
+            const skillName =
+              typeof skill === "string"
+                ? skill
+                : skill?.skill || "N/A";
+
+            return (
+              <Badge
+                key={
+                  typeof skill === "string"
+                    ? idx
+                    : skill?._id || idx
+                }
+                variant="secondary"
+                className="capitalize bg-brand-100 text-brand-600 font-semibold text-xs"
+              >
+                {truncateText(skillName, 25)}
+              </Badge>
+            );
+          })}
+
+          {talent.technicalSkills.length > 2 && (
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="link"
+                  className="text-xs text-gray-500 hover:text-blue-600 p-0 h-auto hover:underline"
+                >
+                  +{talent.technicalSkills.length - 2} more
+                </Button>
+              </PopoverTrigger>
+
+              <PopoverContent className="w-auto p-2">
                 <div className="flex flex-wrap gap-1 max-w-[250px]">
-                  {talent.technicalSkills.slice(0, 2).map((skill, idx) => (
-                    <Badge
-                      key={idx}
-                      variant="secondary"
-                      className="capitalize bg-brand-100 text-brand-600 font-semibold text-xs"
-                    >
-                      {truncateText(skill, 25)}
-                    </Badge>
-                  ))}
-                  {talent.technicalSkills.length > 2 && (
-                    <Popover>
-                      <PopoverTrigger asChild>
-                        <Button
-                          variant="link"
-                          className="text-xs text-gray-500 hover:text-blue-600 p-0 h-auto hover:underline"
-                        >
-                          +{talent.technicalSkills.length - 2} more
-                        </Button>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-auto p-2">
-                        <div className="flex flex-wrap gap-1 max-w-[250px]">
-                          {talent.technicalSkills.map((skill, idx) => (
-                            <Badge
-                              key={idx}
-                              variant="secondary"
-                              className="capitalize bg-brand-100 text-brand-600 font-semibold text-xs"
-                            >
-                              {skill || 'N/A'}
-                            </Badge>
-                          ))}
-                        </div>
-                      </PopoverContent>
-                    </Popover>
-                  )}
+                  {talent.technicalSkills.map((skill, idx) => {
+                    const skillName =
+                      typeof skill === "string"
+                        ? skill
+                        : skill?.skill || "N/A";
+
+                    const experience =
+                      typeof skill === "string"
+                        ? ""
+                        : skill?.experience || skill?.exp || "";
+
+                    return (
+                      <Badge
+                        key={
+                          typeof skill === "string"
+                            ? idx
+                            : skill?._id || idx
+                        }
+                        variant="secondary"
+                        className="capitalize bg-brand-100 text-brand-600 font-semibold text-xs"
+                      >
+                        {skillName}
+                        {experience && ` (${experience})`}
+                      </Badge>
+                    );
+                  })}
                 </div>
-              ) : (
-                "N/A"
-              )}
-            </div>
-          </TableCell>
-        )}
+              </PopoverContent>
+            </Popover>
+          )}
+        </div>
+      ) : (
+        "N/A"
+      )}
+    </div>
+  </TableCell>
+)}
         {columns.find((col) => col.id === "taskHistory")?.visible && (
           <TableCell className="px-3 py-2">
             <button
